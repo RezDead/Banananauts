@@ -38,6 +38,7 @@ public:
 	virtual void OnSaveGame_Implementation(USaveData* SaveGameObject, ESaveType SaveEvent) override;
 	virtual void RegisterToSaveSubsystem_Implementation() override;
 	virtual void UnregisterFromSaveSubsystem_Implementation() override;
+	virtual void TriggerEvent_Implementation(const FGameplayTag EventAction) override;
 	
 protected:
 	
@@ -55,8 +56,6 @@ protected:
 	TArray<FTurbulenceEvent> TurbulenceZone3Events;
 	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly, Category = "Default|Turbulence")
 	TArray<FTurbulenceEvent> FinalStretchEvents;
-	
-	virtual void TriggerEvent(const FGameplayTag EventAction) override;
 	
 	virtual void BeginRoute() const override;
 

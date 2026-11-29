@@ -87,12 +87,14 @@ void AFlightRouter::UnregisterFromSaveSubsystem_Implementation()
 	}
 }
 
-void AFlightRouter::TriggerEvent(const FGameplayTag EventAction)
+void AFlightRouter::TriggerEvent_Implementation(const FGameplayTag EventAction)
 {
-	Super::TriggerEvent(EventAction);
+	Super::TriggerEvent_Implementation(EventAction);
 	
 	FGameplayTagContainer EventTag;
 	EventTag.AddTag(EventAction);
+	
+	UE_LOG(LogTemp, Log, TEXT("FlightRouter::TriggerEvent - %s"), *EventTag.ToString());
 	
 	if (!EventTag.HasTag(FGameplayTag::RequestGameplayTag(FName("Event.Flight"))))
 	{

@@ -194,7 +194,7 @@ void AShipRouter::CheckIfRouteEventTriggered()
  * What happens when a route event is triggered.
  * @param EventAction The action of the event.
  */
-void AShipRouter::TriggerEvent(const FGameplayTag EventAction)
+void AShipRouter::TriggerEvent_Implementation(const FGameplayTag EventAction)
 {
 }
 
