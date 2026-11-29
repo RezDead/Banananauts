@@ -31,6 +31,7 @@ class BANANANAUTS_API AShipManager : public AActor, public IAbilitySystemInterfa
 	
 public:
 	AShipManager();
+	virtual void PostInitializeComponents() override;
 	
 	virtual void GetOwnedGameplayTags(FGameplayTagContainer& OutContainer) const override
 	{ OutContainer = GameplayTags; }
@@ -128,8 +129,8 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Default")
 	FGameplayTagContainer GameplayTags;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	URandomEventComponent* RandomEventComponent;
+	UPROPERTY()
+	TObjectPtr<URandomEventComponent> RandomEventsComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Default|Segments")
 	TObjectPtr<UChildActorComponent> NoseSegmentComponent;
