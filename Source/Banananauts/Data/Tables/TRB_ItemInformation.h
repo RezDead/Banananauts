@@ -34,6 +34,18 @@ struct FTRB_ItemInformation : public FTableRowBase
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Tags")
 	FGameplayTagContainer Tags;
 	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Ability")
+	TSubclassOf<UGameplayAbility> Ability = nullptr;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Ability Size")
+	float AbilitySize = 0.0f;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Ability Duration")
+	float AbilityDuration = 0.0f;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Ability Strength")
+	float AbilityStrength = 0.0f;
+	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Mass")
 	float Mass = 0.0f;
 	

@@ -4,7 +4,7 @@
 #include "ItemBase.h"
 #include "AbilitySystemComponent.h"
 #include "Banananauts/Data/Tables/TRB_ItemInformation.h"
-#include "Banananauts/Enums/ShipStatus.h"
+#include "Banananauts/GAS/Attributes/Items/ItemAbilityStats.h"
 #include "Banananauts/GAS/Attributes/Items/ItemAblation.h"
 #include "Banananauts/GAS/Attributes/Items/ItemFuel.h"
 #include "Banananauts/GAS/Attributes/Items/ItemHeat.h"
@@ -62,12 +62,29 @@ void AItemBase::BeginPlay()
 
 	if (const FTRB_ItemInformation* ItemRow = ItemInfoDT->FindRow<FTRB_ItemInformation>(*GetClass()->GetName(), ContextString))
 	{
+		InitializeAbility(ItemRow->Ability);
 		InitializeTypeTags(ItemRow->Type);
 		InitializeItemAttributes(ItemRow);
 		LogItemAttributeErrors(ItemRow);
 	}
 
 	InitializeDepthColorValue();
+	InitComponentInfo();
+}
+
+void AItemBase::InitComponentInfo_Implementation()
+{
+}
+
+void AItemBase::InitializeAbility(const TSubclassOf<UGameplayAbility>& Ability) const
+{
+	if (HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(FName("Properties.Item.Ability"))))
+	{
+		if (Ability)
+			AbilitySystemComponent->GiveAbility(Ability);
+		else
+			UE_LOG(LogTemp, Warning, TEXT("Item %s has an ability tag but no ability class was provided."), *DisplayName.ToString());
+	}
 }
 
 // Called every frame
@@ -119,6 +136,15 @@ void AItemBase::InitializeItemAttributes(const FTRB_ItemInformation* ItemRow)
 		UItemFuel* FuelSet = NewObject<UItemFuel>(this);
 		FuelSet->InitFuel(ItemRow->Fuel);
 		AbilitySystemComponent->AddAttributeSetSubobject(FuelSet);
+	}
+	
+	if (HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(FName("Properties.Item.Ability"))))
+	{
+		UItemAbilityStats* AbilityStats = NewObject<UItemAbilityStats>(this);
+		AbilityStats->InitDuration(ItemRow->AbilityDuration);
+		AbilityStats->InitSize(ItemRow->AbilitySize);
+		AbilityStats->InitStrength(ItemRow->AbilityStrength);
+		AbilitySystemComponent->AddAttributeSetSubobject(AbilityStats);
 	}
 }
 

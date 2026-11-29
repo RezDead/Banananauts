@@ -19,30 +19,10 @@ void UShipSegmentAttributes::PreAttributeChange(const FGameplayAttribute& Attrib
 {
 	Super::PreAttributeChange(Attribute, NewValue);
 	
-	//Heat handling + burn state
+	//Heat handling
 	if (Attribute == GetHeatAttribute())
 	{
 		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxHeat());
-
-		if (UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent())
-		{
-			if (const float HeatPercent = GetHeat()/GetMaxHeat(); HeatPercent > .99 && !ASC->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Explosive")))
-			{
-				ASC->AddLooseGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Explosive"));
-			}
-			else if (HeatPercent > .66 && !ASC->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Burning")))
-			{
-				ASC->AddLooseGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Burning"));
-			}
-			else if (HeatPercent > .33 && !ASC->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Overheating")))
-			{
-				ASC->AddLooseGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Overheating"));
-			}
-			else if (!ASC->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Optimal")))
-			{
-				ASC->AddLooseGameplayTag(FGameplayTag::RequestGameplayTag("Status.Heat.Optimal"));
-			}
-		}
 	}
 	
 	//Ablation handling
@@ -52,6 +32,66 @@ void UShipSegmentAttributes::PreAttributeChange(const FGameplayAttribute& Attrib
 	}
 	
 	//Banana handling
+	else if (Attribute == GetBananasAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxBananas());
+	}
+}
+
+void UShipSegmentAttributes::PostAttributeChange(const FGameplayAttribute& Attribute, float OldValue, float NewValue)
+{
+	Super::PostAttributeChange(Attribute, OldValue, NewValue);
+
+	if (Attribute == GetHeatAttribute())
+	{
+		UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent();
+		const float MaxHeatVal = GetMaxHeat();
+		if (!ASC || MaxHeatVal <= 0.0f) return;
+
+		const float HeatPercent = NewValue / MaxHeatVal;
+
+		const FGameplayTag ExplosiveTag   = FGameplayTag::RequestGameplayTag("Status.Heat.Explosive");
+		const FGameplayTag BurningTag     = FGameplayTag::RequestGameplayTag("Status.Heat.Burning");
+		const FGameplayTag OverheatingTag = FGameplayTag::RequestGameplayTag("Status.Heat.Overheating");
+		const FGameplayTag OptimalTag     = FGameplayTag::RequestGameplayTag("Status.Heat.Optimal");
+
+		FGameplayTag DesiredTag = OptimalTag;
+		if (HeatPercent > 0.99f)      DesiredTag = ExplosiveTag;
+		else if (HeatPercent > 0.66f) DesiredTag = BurningTag;
+		else if (HeatPercent > 0.33f) DesiredTag = OverheatingTag;
+
+		const TArray<FGameplayTag> AllHeatTags = { ExplosiveTag, BurningTag, OverheatingTag, OptimalTag };
+		for (const FGameplayTag& Tag : AllHeatTags)
+		{
+			if (Tag == DesiredTag)
+			{
+				if (!ASC->HasMatchingGameplayTag(Tag))
+				{
+					ASC->AddLooseGameplayTag(Tag);
+				}
+			}
+			else if (ASC->HasMatchingGameplayTag(Tag))
+			{
+				ASC->RemoveLooseGameplayTag(Tag);
+			}
+		}
+	}
+}
+
+void UShipSegmentAttributes::PreAttributeBaseChange(const FGameplayAttribute& Attribute, float& NewValue) const
+{
+	Super::PreAttributeBaseChange(Attribute, NewValue);
+	
+	if (Attribute == GetHeatAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxHeat());
+	}
+	
+	else if (Attribute == GetHeatAblationAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxHeatAblation());
+	}
+	
 	else if (Attribute == GetBananasAttribute())
 	{
 		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxBananas());

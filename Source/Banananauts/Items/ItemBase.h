@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "AbilitySystemInterface.h"
 #include "GameplayTagAssetInterface.h"
+#include "Abilities/GameplayAbility.h"
 #include "Banananauts/Data/Tables/TRB_ItemInformation.h"
 #include "GameFramework/Actor.h"
 #include "ItemBase.generated.h"
@@ -49,7 +50,10 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	
+	UFUNCTION(BlueprintNativeEvent)
+	void InitComponentInfo();
 private:
+	void InitializeAbility(const TSubclassOf<UGameplayAbility>& Ability) const;
 	void InitializeItemAttributes(const FTRB_ItemInformation* ItemRow);
 	void InitializeTypeTags(const EItemTypes& ItemType);
 	void LogItemAttributeErrors(const FTRB_ItemInformation* ItemRow) const;
