@@ -120,7 +120,7 @@ void AShipRouter::MoveObjectsWithShip(const FTransform& OldShipTransform) const
 					if (const UCharacterMovementComponent* MoveComp = Character->GetCharacterMovement())
 					{
 						//Only handle when player is falling because on ground, movement component handles it
-						if (MoveComp->IsFalling())
+						if (MoveComp->IsFalling() || MoveComp->IsFlying())
 						{
 							Object->SetActorLocation(Delta.GetLocation(), false, nullptr, ETeleportType::ResetPhysics);
 							
