@@ -6,7 +6,6 @@
 #include "Components/ActorComponent.h"
 #include "C_AttachableSurface.generated.h"
 
-
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class BANANANAUTS_API UC_AttachableSurface : public UActorComponent
 {
@@ -16,9 +15,12 @@ public:
 	UC_AttachableSurface();
 	
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Attach Item")
 	TObjectPtr<AActor> AttachedSegment;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Attach Item")
+	TObjectPtr<UC_AttachableSurface> RootSurface;
 	
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
 	bool AttachItem(AActor* Item);
@@ -26,18 +28,35 @@ public:
 	bool DetachItem(AActor* Item);
 	
 protected:
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "Attach Item")
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "Attach Item")
 	void OnAttachItem(AActor* Item);
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "Attach Item")
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "Attach Item")
 	void OnDetachItem(AActor* Item);
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "Attach Stats")
-	void ApplyStats(AActor* Item);
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "Attach Stats")
+	
+	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "Attach Item")
+	void AddStats(AActor* Item);
+	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent, Category = "Attach Item")
 	void RemoveStats(AActor* Item);
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attach Item")
 	int MaxAttachableItems = -1; // -1 = no limit
 	
-	UPROPERTY(BlueprintReadOnly)
-	TMap<AActor*,UC_AttachableSurface*> AttachedItems;
+	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
+	TArray<TObjectPtr<AActor>> AttachedItems;
+	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
+	TMap<TObjectPtr<AActor>, TObjectPtr<UC_AttachableSurface>> AttachedAttachables;
+	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
+	TArray<TObjectPtr<AActor>> AppliedStatsItems;
+	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
+	TObjectPtr<AActor> LastAppliedSegment;
+	
+	void HandleAttachAttachable(AActor* AttachedItem);
+	void HandleDetachAttachable(AActor* DetachedItem);
+	void PropagateTree();
+	
+	void ApplyStatsForItem(AActor* Item, AActor* Segment);
+	void RemoveStatsForItem(AActor* Item, AActor* Segment);
+
+	UFUNCTION()
+	void HandleAttachedItemDestroyed(AActor* DestroyedActor);
 };
