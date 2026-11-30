@@ -6,7 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "C_AttachableSurface.generated.h"
 
-UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class BANANANAUTS_API UC_AttachableSurface : public UActorComponent
 {
 	GENERATED_BODY()

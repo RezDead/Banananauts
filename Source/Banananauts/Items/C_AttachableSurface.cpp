@@ -38,7 +38,7 @@ void UC_AttachableSurface::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 bool UC_AttachableSurface::AttachItem(AActor* Item)
 {
-	if (!IsValid(Item) || Cast<AItemBase>(Item) || Item == GetOwner()) return false;
+	if (!IsValid(Item) || !Cast<AItemBase>(Item) || Item == GetOwner()) return false;
 
 	if (MaxAttachableItems != -1 && AttachedItems.Num() >= MaxAttachableItems)
 	{
