@@ -36,6 +36,41 @@ void UC_AttachableSurface::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+/**
+ * Cycle & duplicate attachment prevention on attachment
+ * @param ItemSurface Reference to the surface trying to attach
+ * @return true if there will be a cycle, false if not
+ */
+bool UC_AttachableSurface::DetectCycle(UC_AttachableSurface* ItemSurface)
+{
+	if (ItemSurface)
+	{
+		// Cannot attach if Item is already part of the same tree hierarchy
+		if (ItemSurface->RootSurface == this->RootSurface && this->RootSurface != nullptr && this->RootSurface != this)
+		{
+			return true;
+		}
+		if (ItemSurface == this->RootSurface)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool UC_AttachableSurface::AttachSurface(AActor* SurfaceActor)
+{
+	UC_AttachableSurface* SurfaceComponent = Cast<UC_AttachableSurface>(SurfaceActor->GetComponentByClass(UC_AttachableSurface::StaticClass()));
+	if (!IsValid(SurfaceActor) || !SurfaceComponent || SurfaceActor == GetOwner()) return false;
+	
+	if (DetectCycle(SurfaceComponent)) return false;
+	
+	HandleAttachAttachable(SurfaceActor, SurfaceComponent);
+	PropagateTree();
+	
+	return true;
+}
+
 bool UC_AttachableSurface::AttachItem(AActor* Item)
 {
 	if (!IsValid(Item) || !Cast<AItemBase>(Item) || Item == GetOwner()) return false;
@@ -45,20 +80,9 @@ bool UC_AttachableSurface::AttachItem(AActor* Item)
 		return false;
 	}
 
-	//Cycle & duplicate attachment prevention
-	UC_AttachableSurface* ItemSurface = Item->FindComponentByClass<UC_AttachableSurface>();
-	if (ItemSurface)
-	{
-		// Cannot attach if Item is already part of the same tree hierarchy
-		if (ItemSurface->RootSurface == this->RootSurface && this->RootSurface != nullptr && this->RootSurface != this)
-		{
-			return false;
-		}
-		if (ItemSurface == this->RootSurface)
-		{
-			return false;
-		}
-	}
+	UC_AttachableSurface* SurfaceComponent = Item->FindComponentByClass<UC_AttachableSurface>();
+	
+	if (DetectCycle(SurfaceComponent)) return false;
 	
 	UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(Item->GetRootComponent());
 	if (!Root) return false;
@@ -69,24 +93,29 @@ bool UC_AttachableSurface::AttachItem(AActor* Item)
 	Item->OnDestroyed.AddDynamic(this, &UC_AttachableSurface::HandleAttachedItemDestroyed);
 
 	OnAttachItem(Item);
-	HandleAttachAttachable(Item);
+	HandleAttachAttachable(Item, SurfaceComponent);
 	PropagateTree();
 	return true;
 }
 
-void UC_AttachableSurface::HandleAttachAttachable(AActor* AttachedItem)
+void UC_AttachableSurface::HandleAttachAttachable(AActor* AttachedItem, UC_AttachableSurface* SurfaceComponent)
 {
-	if (!IsValid(AttachedItem)) return;
-
-	UC_AttachableSurface* AttachComponent = AttachedItem->FindComponentByClass<UC_AttachableSurface>();
-	if (AttachComponent)
-	{
-		AttachedAttachables.Add(AttachedItem, AttachComponent);
-	}
+	if (!IsValid(AttachedItem) || !SurfaceComponent) return;
+	
+	AttachedAttachables.Add(AttachedItem, SurfaceComponent);
 }
 
 void UC_AttachableSurface::OnAttachItem_Implementation(AActor* Item)
 {
+}
+
+bool UC_AttachableSurface::DetachSurface(AActor* Surface)
+{
+	UC_AttachableSurface* SurfaceComponent = Cast<UC_AttachableSurface>(Surface->GetComponentByClass(UC_AttachableSurface::StaticClass()));
+	if (!IsValid(Surface) || !SurfaceComponent) return false;
+	
+	HandleDetachAttachable(Surface, SurfaceComponent);
+	return true;
 }
 
 bool UC_AttachableSurface::DetachItem(AActor* Item)
@@ -108,23 +137,20 @@ bool UC_AttachableSurface::DetachItem(AActor* Item)
 	
 	AttachedItems.Remove(Item);
 	OnDetachItem(Item);
-	HandleDetachAttachable(Item);
+	if (UC_AttachableSurface* SurfaceComponent = AttachedAttachables.FindRef(Item))
+		HandleDetachAttachable(Item, SurfaceComponent);
 	return true;
 }
 
-void UC_AttachableSurface::HandleDetachAttachable(AActor* DetachedItem)
+void UC_AttachableSurface::HandleDetachAttachable(AActor* DetachedActor, UC_AttachableSurface* SurfaceComponent)
 {
-	if (!IsValid(DetachedItem)) return;
-	if (!AttachedAttachables.Contains(DetachedItem)) return;
+	if (!IsValid(DetachedActor) || !SurfaceComponent) return;
+	if (!AttachedAttachables.Contains(DetachedActor)) return;
 	
-	UC_AttachableSurface* AttachComponent = AttachedAttachables[DetachedItem];
-	AttachedAttachables.Remove(DetachedItem);
+	AttachedAttachables.Remove(DetachedActor);
+	SurfaceComponent->RootSurface = SurfaceComponent;
+	SurfaceComponent->PropagateTree();
 	
-	if (AttachComponent)
-	{
-		AttachComponent->RootSurface = AttachComponent;
-		AttachComponent->PropagateTree();
-	}
 }
 
 void UC_AttachableSurface::HandleAttachedItemDestroyed(AActor* DestroyedActor)

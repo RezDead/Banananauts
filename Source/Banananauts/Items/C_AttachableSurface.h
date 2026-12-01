@@ -16,16 +16,22 @@ public:
 	
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Attach Item")
+	bool DetectCycle(UC_AttachableSurface* ItemSurface);
+
+	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
 	TObjectPtr<AActor> AttachedSegment;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Attach Item")
+	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
 	TObjectPtr<UC_AttachableSurface> RootSurface;
 	
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
 	bool AttachItem(AActor* Item);
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
 	bool DetachItem(AActor* Item);
+	
+	UFUNCTION(BlueprintCallable, Category = "Attach SurfaceActor")
+	bool AttachSurface(AActor* SurfaceActor);
+	UFUNCTION(BlueprintCallable, Category = "Attach Surface")
+	bool DetachSurface(AActor* Surface);
 	
 protected:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "Attach Item")
@@ -50,8 +56,8 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
 	TObjectPtr<AActor> LastAppliedSegment;
 	
-	void HandleAttachAttachable(AActor* AttachedItem);
-	void HandleDetachAttachable(AActor* DetachedItem);
+	void HandleAttachAttachable(AActor* AttachedItem, UC_AttachableSurface* SurfaceComponent);
+	void HandleDetachAttachable(AActor* DetachedActor, UC_AttachableSurface* SurfaceComponent);
 	void PropagateTree();
 	
 	void ApplyStatsForItem(AActor* Item, AActor* Segment);
