@@ -45,8 +45,6 @@ AShipManager::AShipManager()
 	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	Attributes = CreateDefaultSubobject<UShipAttributes>(TEXT("ShipAttributes"));
 	
-	RandomEventComponent = CreateDefaultSubobject<URandomEventComponent>(TEXT("RandomEventComponent"));
-
 	NoseSegmentComponent = CreateDefaultSubobject<UChildActorComponent>(TEXT("NoseSegment"));
 	BodySegmentComponent = CreateDefaultSubobject<UChildActorComponent>(TEXT("BodySegment"));
 	TailSegmentComponent = CreateDefaultSubobject<UChildActorComponent>(TEXT("TailSegment"));
@@ -59,6 +57,13 @@ AShipManager::AShipManager()
 	InnerShipCollision->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform);
 	OuterShipCollision = CreateDefaultSubobject<UCapsuleComponent>(TEXT("OuterShipCollision"));
 	OuterShipCollision->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform);
+}
+
+void AShipManager::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	RandomEventsComponent = FindComponentByClass<URandomEventComponent>();
+	check(RandomEventsComponent);
 }
 
 /**
@@ -111,7 +116,7 @@ void AShipManager::BeginFlightSequence_Implementation()
 	InitShipRouter();
 	
 	GetWorld()->GetTimerManager().SetTimer(TickHandle, this, &AShipManager::TickSystems, SystemTickRate, true);
-	RandomEventComponent->BeginRandomEvents();
+	RandomEventsComponent->BeginRandomEvents();
 	
 	//Delay check by one tick to let systems process
 	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
@@ -336,7 +341,7 @@ void AShipManager::BeginPlay()
 
 	UpdateStatus();
 	
-	RandomEventComponent->SetShipManager(this);
+	RandomEventsComponent->SetShipManager(this);
 	
 	InnerShipCollision->OnComponentBeginOverlap.AddDynamic(this, &AShipManager::OnInnerOverlapBegin);
 	InnerShipCollision->OnComponentEndOverlap.AddDynamic(this, &AShipManager::OnInnerOverlapEnd);
@@ -752,5 +757,5 @@ bool AShipManager::CheckAttributeStatus() const
 
 void AShipManager::StartRandomEvent() const
 {
-	RandomEventComponent->BeginRandomEvents();
+	RandomEventsComponent->BeginRandomEvents();
 }

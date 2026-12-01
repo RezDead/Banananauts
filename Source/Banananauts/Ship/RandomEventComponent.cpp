@@ -95,7 +95,7 @@ void URandomEventComponent::FirstEvent()
 /**
  * What happens when a random event occurs
  */
-void URandomEventComponent::RandomEvent()
+void URandomEventComponent::RandomEvent_Implementation()
 {
 	IShipCommunication::Execute_TriggerEvent(ShipManager, EEventType::All, EShipSection::Whole, 1);
 	

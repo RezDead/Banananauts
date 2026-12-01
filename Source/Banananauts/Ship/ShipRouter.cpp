@@ -120,7 +120,7 @@ void AShipRouter::MoveObjectsWithShip(const FTransform& OldShipTransform) const
 					if (const UCharacterMovementComponent* MoveComp = Character->GetCharacterMovement())
 					{
 						//Only handle when player is falling because on ground, movement component handles it
-						if (MoveComp->IsFalling())
+						if (MoveComp->IsFalling() || MoveComp->IsFlying())
 						{
 							Object->SetActorLocation(Delta.GetLocation(), false, nullptr, ETeleportType::ResetPhysics);
 							
@@ -194,7 +194,7 @@ void AShipRouter::CheckIfRouteEventTriggered()
  * What happens when a route event is triggered.
  * @param EventAction The action of the event.
  */
-void AShipRouter::TriggerEvent(const FGameplayTag EventAction)
+void AShipRouter::TriggerEvent_Implementation(const FGameplayTag EventAction)
 {
 }
 

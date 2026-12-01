@@ -9,7 +9,7 @@
 
 class AShipManager;
 
-UCLASS(meta=(BlueprintSpawnableComponent))
+UCLASS(Blueprintable, meta=(BlueprintSpawnableComponent))
 class BANANANAUTS_API URandomEventComponent : public UActorComponent
 {
 	GENERATED_BODY()
@@ -47,6 +47,7 @@ protected:
 	FTimerHandle RandomEventHandle;
 	void StartRandomEventTimer();
 	void FirstEvent();
+	UFUNCTION(BlueprintNativeEvent)
 	void RandomEvent();
 	
 	void UpdateEventTimerRate(const float NewRate);

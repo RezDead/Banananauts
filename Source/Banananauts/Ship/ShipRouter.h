@@ -67,6 +67,9 @@ public:
 	
 	virtual void Success();
 	
+	UFUNCTION(BlueprintNativeEvent)
+	void TriggerEvent(const FGameplayTag EventAction);
+	
 protected:
 	virtual void BeginPlay() override;
 	
@@ -88,8 +91,6 @@ protected:
 	float SplineLength;
 	
 	virtual void BeginRoute() const;
-
-	virtual void TriggerEvent(const FGameplayTag EventAction);
 	
 	UPROPERTY()
 	TArray<FRouteEvent> RouteEvents;
