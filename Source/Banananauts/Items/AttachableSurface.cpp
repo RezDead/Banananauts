@@ -75,13 +75,12 @@ bool UAttachableSurface::AttachItem(AActor* Item)
 	
 	if (DetectCycle(SurfaceComponent)) return false;
 	
-	UPrimitiveComponent* Root = Cast<UPrimitiveComponent>(Item->GetRootComponent());
-	if (!Root) return false;
-
-	Root->SetSimulatePhysics(false);
+	UPrimitiveComponent* ParentComp = Cast<UPrimitiveComponent>(Item->GetRootComponent());
+	if (!ParentComp) return false;
+	
+	Item->SetActorEnableCollision(true);
 	
 	const FAttachmentTransformRules AttachRules(EAttachmentRule::KeepWorld,true);
-	Root->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	Item->AttachToActor(GetOwner(), AttachRules);
 	
 	AttachedItems.Add(Item);
