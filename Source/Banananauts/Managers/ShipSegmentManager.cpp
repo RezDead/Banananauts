@@ -63,7 +63,8 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, E
 		AActor* SpawnedItem = GetWorld()->SpawnActor(ItemClass, &SpawnTransform, SpawnParams);
 		if (SpawnedItem)
 		{
-			Execute_AttachItem(this, SpawnedItem);
+			//TODO
+			//Execute_AttachItem(this, SpawnedItem);
 		}
 		else
 		{

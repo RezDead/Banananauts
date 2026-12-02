@@ -20,7 +20,10 @@ class BANANANAUTS_API IAttachableSegment
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "AttachItem")
-	void AttachItem(AActor* Item);
+	void AddStats(AActor* Item);
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "AttachItem")
-	void RemoveItem(AActor* Item);
+	void RemoveStats(AActor* Item);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "AttachItem")
+	void DetachItem(AActor* Item);
 };

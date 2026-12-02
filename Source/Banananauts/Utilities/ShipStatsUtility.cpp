@@ -344,7 +344,7 @@ void UShipStatsUtility::PopOffItem(TArray<AActor*>& AttachedItems, float& TotalW
 			{
 				if (Segment->Implements<UAttachableSegment>())
 				{
-					IAttachableSegment::Execute_RemoveItem(Segment, AttachedItems[i]);
+					IAttachableSegment::Execute_DetachItem(Segment, AttachedItems[i]);
 				}
 			}
 			else

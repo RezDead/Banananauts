@@ -187,12 +187,16 @@ void UAttachableSurface::ApplyStatsForItem(AActor* Item, AActor* Segment)
 {
 	if (!IsValid(Item) || !IsValid(Segment)) return;
 	
+	IAttachableSegment::Execute_AddStats(Segment, Item);
+	
 	UE_LOG(LogTemp, Log, TEXT("Applying stats for item %s"), *Item->GetName());
 }
 
 void UAttachableSurface::RemoveStatsForItem(AActor* Item, AActor* Segment)
 {
 	if (!IsValid(Item)) return;
+	
+	IAttachableSegment::Execute_RemoveStats(Segment, Item);
 	
 	UE_LOG(LogTemp, Log, TEXT("Removing stats for item %s"), *Item->GetName());
 }
