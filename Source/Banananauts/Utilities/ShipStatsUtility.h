@@ -40,8 +40,9 @@ private:
 	static bool RemoveBananaHelper(int& Amount, AShipSegmentManager* Segment);
 	static bool AddBananaHelper(int& Amount, AShipSegmentManager* Segment);
 	
-	static void PopOffItem(TArray<AActor*>& AttachedItems, float& TotalWeight, TArray<float>& Weight);
-	static void CalculateWeightFromAttachedItems(const TArray<AActor*>& AttachedItems, TArray<float>& Weight,
+	static void PopOffItem(TArray<TPair<AActor*, EShipSection>>& AttachedItems, float& TotalWeight,
+	                       TArray<float>& Weight, const TMap<EShipSection, AShipSegmentManager*>& Segments);
+	static void CalculateWeightFromAttachedItems(const TArray<TPair<AActor*,EShipSection>>& AttachedItems, TArray<float>& Weight,
 											 float& TotalWeight);
 	
 	static float AdheredEventBlockChance;
