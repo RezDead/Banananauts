@@ -19,6 +19,9 @@ struct FAttachedItem
 	TArray<int> ChildrenIndices;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	int ParentIndex = -1;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	int Depth = 0; 
+	
 };
 
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
@@ -92,5 +95,5 @@ protected:
 	void HandleAttachedItemDestroyed(AActor* DestroyedActor);
 	
 	bool DetachInChildren(AActor* Item);
-	void AttachTreeHelper(TArray<FAttachedItem>& Tree, int ParentIndex);
+	void AttachTreeHelper(TArray<FAttachedItem>& Tree, int ParentIndex, int Depth);
 };

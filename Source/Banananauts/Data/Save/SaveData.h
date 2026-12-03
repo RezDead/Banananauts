@@ -16,21 +16,6 @@ struct FSectionSaveWrapper
 	TArray<FItemSaveInfo> SectionItems;
 };
 
-USTRUCT(Blueprintable)
-struct FSaveAttachTree
-{
-	GENERATED_BODY()
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
-	TObjectPtr<AActor> Item;
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
-	bool IsAttachable = false;
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
-	TArray<int> ChildrenIndices;
-	UPROPERTY(BlueprintReadWrite, EditAnywhere)
-	int ParentIndex = -1;
-};
-
 /**
  * Save game object that stores persistent data for Banananauts.
  * 

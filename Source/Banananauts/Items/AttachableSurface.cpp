@@ -234,21 +234,25 @@ TArray<FAttachedItem> UAttachableSurface::GetAttachTree()
 	Root.Item = GetOwner();
 	Root.ParentIndex = -1;
 	Root.IsAttachable = true;
+	Root.Depth = 0;
 	Tree.Add(Root);
 	
 	for (int i = 0; i < AttachedItems.Num(); i++)
 	{
-		AttachTreeHelper(Tree, 0);
+		AttachTreeHelper(Tree, 0, 1);
 	}
 	
-	for (auto& Item : Tree)
+	Tree.Sort([](const FAttachedItem& A, const FAttachedItem& B) {return A.Depth < B.Depth;});
+	
+	/*for (const auto& Item : Tree)
 	{
-		UE_LOG(LogTemp, Log, TEXT("Attached Item: %s, Parent Index: %d, Attachable: %d"), *Item.Item->GetName(), Item.ParentIndex, Item.IsAttachable);
-	}
+		UE_LOG(LogTemp, Log, TEXT("Attached Item: %s, Parent Index: %d, Attachable: %d, Depth: %d"), *Item.Item->GetName(), Item.ParentIndex, Item.IsAttachable, Item.Depth);
+	}*/
+	
 	return Tree;
 }
 
-void UAttachableSurface::AttachTreeHelper(TArray<FAttachedItem>& Tree, const int ParentIndex)
+void UAttachableSurface::AttachTreeHelper(TArray<FAttachedItem>& Tree, const int ParentIndex, const int Depth)
 {
 	//Int is the index of the attachable
 	TArray<TPair<AActor*, int>> AttachedAttachablePairs;
@@ -266,13 +270,14 @@ void UAttachableSurface::AttachTreeHelper(TArray<FAttachedItem>& Tree, const int
 			//Store attachables to add their children
 			AttachedAttachablePairs.Emplace(Item,Tree.Num());
 		}
+		Data.Depth = Depth;
 		Tree.Add(Data);
 	}
 	
 	//Add all attachable children
 	for (auto& Pair : AttachedAttachablePairs)
 	{
-		AttachedAttachables[Pair.Key]->AttachTreeHelper(Tree, Pair.Value);
+		AttachedAttachables[Pair.Key]->AttachTreeHelper(Tree, Pair.Value, Depth + 1);
 	}
 }
 

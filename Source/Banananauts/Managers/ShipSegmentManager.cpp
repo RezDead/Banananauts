@@ -37,19 +37,14 @@ void AShipSegmentManager::OnSaveGame_Implementation(USaveData* SaveGameObject, c
 
 }
 
-void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, ESaveType LoadEvent)
+void AShipSegmentManager::HandleLoadGame(const TArray<FItemSaveInfo>& ItemSaveInfo) const
 {
-	ISaveable::OnLoadGame_Implementation(SaveGameObject, LoadEvent);
-		
-	if (LoadEvent != ESaveType::Flight) return;
-	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return;
-
-	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
-	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	
+	TArray<AActor*> SpawnedItems;
 
-	for (auto Item : ItemSaveInfo)
+	for (const auto& Item : ItemSaveInfo)
 	{
 		UClass* ItemClass = Item.ItemType.LoadSynchronous();
 		if (!ItemClass)
@@ -59,19 +54,48 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, E
 		}
 		
 		const FTransform SpawnTransform = Item.RelativeTransform * GetActorTransform();
-
 		AActor* SpawnedItem = GetWorld()->SpawnActor(ItemClass, &SpawnTransform, SpawnParams);
-		if (SpawnedItem)
-		{
-			//TODO
-			//Execute_AttachItem(this, SpawnedItem);
-		}
-		else
+		
+		if (!SpawnedItem)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Failed to spawn item type: %s, on flight begin"), *ItemClass->GetName());
+			continue;
 		}
+		
+		SpawnedItems.Add(SpawnedItem);
+		
+		// Handle Root Items
+		if (Item.Depth <= 1)
+		{
+			AttachableComponent->AttachItem(SpawnedItem);
+			continue;
+		}
+		
+		// If not attachable (error) spawn anyway
+		if (!ItemSaveInfo[Item.ParentIndex - 1].IsAttachable) continue;
+		
+		// -1 for segment offset
+		const AActor* ParentActor = SpawnedItems[Item.ParentIndex - 1];
+		UAttachableSurface* ParentSurface = Cast<UAttachableSurface>(ParentActor->GetComponentByClass(UAttachableSurface::StaticClass()));
+		if (!ParentSurface) continue;
+		
+		ParentSurface->AttachItem(SpawnedItem);
 	}
 }
+
+void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, const ESaveType LoadEvent)
+{
+	ISaveable::OnLoadGame_Implementation(SaveGameObject, LoadEvent);
+		
+	if (LoadEvent != ESaveType::Flight) return;
+	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return;
+
+	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
+	
+	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, ItemSaveInfo]()
+	{
+		HandleLoadGame(ItemSaveInfo);
+	}));}
 
 void AShipSegmentManager::BeginPlay()
 {
@@ -107,18 +131,24 @@ void AShipSegmentManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
  */
 void AShipSegmentManager::OnFlightSaveEvent(USaveData* SaveGameObject) const
 {
-	TArray<AActor*> AttachedItems = GetAttachedItems();
+	TArray<FAttachedItem> AttachedItems = AttachableComponent->GetAttachTree();
 	TArray<FItemSaveInfo> ItemSaveInfo;
 
-	for (const auto Item : AttachedItems)
+	//i = 1 to ignore saving segment as an item
+	for (int i = 1; i < AttachedItems.Num(); i++)
 	{
+		const auto& Data = AttachedItems[i];
 		FItemSaveInfo Info;
-		Info.ItemType = Item->GetClass();
+		Info.ItemType = Data.Item->GetClass();
 
-		const FTransform ItemTransform = Item->GetActorTransform();
+		const FTransform ItemTransform = Data.Item->GetActorTransform();
 		const FTransform SelfTransform = GetActorTransform();
-
 		Info.RelativeTransform = ItemTransform.GetRelativeTransform(SelfTransform);
+		
+		Info.IsAttachable = Data.IsAttachable;
+		Info.ParentIndex = Data.ParentIndex;
+		Info.ChildrenIndices = Data.ChildrenIndices;
+		Info.Depth = Data.Depth;
 
 		ItemSaveInfo.Add(Info);
 	}

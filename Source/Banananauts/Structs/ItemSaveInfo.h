@@ -27,5 +27,7 @@ struct FItemSaveInfo
 	int ParentIndex = -1;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
 	TArray<int> ChildrenIndices;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	int Depth = 0;
 	
 };
