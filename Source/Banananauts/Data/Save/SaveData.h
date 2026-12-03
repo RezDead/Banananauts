@@ -1,8 +1,4 @@
-﻿/**
- * @file SaveData.h
- * @author Julian Kroeger-Miller
- * @brief Declares the save game object used to persist player save data, including stored weapon inventory.
- */
+﻿// Banananauts© 2026 by Monkey Business. Bananauts is a student project and is provided entirely not-for-profit. Bananauts uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
 
 #pragma once
 
@@ -18,6 +14,21 @@ struct FSectionSaveWrapper
 	
 	UPROPERTY(SaveGame, BlueprintReadWrite, EditAnywhere, Category = "Default", meta = (AllowPrivateAccess = "true"))
 	TArray<FItemSaveInfo> SectionItems;
+};
+
+USTRUCT(Blueprintable)
+struct FSaveAttachTree
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
+	TObjectPtr<AActor> Item;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
+	bool IsAttachable = false;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
+	TArray<int> ChildrenIndices;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	int ParentIndex = -1;
 };
 
 /**

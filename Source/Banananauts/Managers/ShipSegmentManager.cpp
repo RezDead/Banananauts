@@ -76,6 +76,8 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, E
 void AShipSegmentManager::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	AttachableComponent = Cast<UAttachableSurface>(GetComponentByClass(UAttachableSurface::StaticClass()));
 		
 	ShipRef = GetParentActor();
 	
@@ -112,7 +114,6 @@ void AShipSegmentManager::OnFlightSaveEvent(USaveData* SaveGameObject) const
 	{
 		FItemSaveInfo Info;
 		Info.ItemType = Item->GetClass();
-		Info.AttachedTo = SegmentType;
 
 		const FTransform ItemTransform = Item->GetActorTransform();
 		const FTransform SelfTransform = GetActorTransform();
