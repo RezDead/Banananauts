@@ -62,8 +62,6 @@ public:
 	 */
 	virtual void OnSaveGame_Implementation(USaveData* SaveGameObject, ESaveType SaveEvent) override;
 	virtual void OnLoadGame_Implementation(USaveData* SaveGameObject, ESaveType LoadEvent) override;
-	UFUNCTION()
-	void HandleLoadGame(const TArray<FItemSaveInfo>& ItemSaveInfo) const;
 	virtual void RegisterToSaveSubsystem_Implementation() override;
 	virtual void UnregisterFromSaveSubsystem_Implementation() override;
 	

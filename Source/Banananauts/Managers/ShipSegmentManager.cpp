@@ -37,8 +37,15 @@ void AShipSegmentManager::OnSaveGame_Implementation(USaveData* SaveGameObject, c
 
 }
 
-void AShipSegmentManager::HandleLoadGame(const TArray<FItemSaveInfo>& ItemSaveInfo) const
+void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, const ESaveType LoadEvent)
 {
+	ISaveable::OnLoadGame_Implementation(SaveGameObject, LoadEvent);
+		
+	if (LoadEvent != ESaveType::Flight) return;
+	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return;
+
+	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
+	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	
@@ -83,20 +90,6 @@ void AShipSegmentManager::HandleLoadGame(const TArray<FItemSaveInfo>& ItemSaveIn
 		ParentSurface->AttachItem(SpawnedItem);
 	}
 }
-
-void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, const ESaveType LoadEvent)
-{
-	ISaveable::OnLoadGame_Implementation(SaveGameObject, LoadEvent);
-		
-	if (LoadEvent != ESaveType::Flight) return;
-	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return;
-
-	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
-	
-	GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, ItemSaveInfo]()
-	{
-		HandleLoadGame(ItemSaveInfo);
-	}));}
 
 void AShipSegmentManager::BeginPlay()
 {
