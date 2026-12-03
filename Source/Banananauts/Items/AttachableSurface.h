@@ -6,6 +6,21 @@
 #include "Components/ActorComponent.h"
 #include "AttachableSurface.generated.h"
 
+USTRUCT(Blueprintable)
+struct FAttachedItem
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TObjectPtr<AActor> Item;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool IsAttachable = false;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TArray<int> ChildrenIndices;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	int ParentIndex = -1;
+};
+
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class BANANANAUTS_API UAttachableSurface : public UActorComponent
 {
@@ -40,6 +55,8 @@ public:
 	
 	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "Attach Item")
 	TArray<AActor*> GetAttachedItems();
+	UFUNCTION(BlueprintPure, BlueprintCallable, Category = "Attach Item")
+	TArray<FAttachedItem> GetAttachTree();
 	
 protected:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "Attach Item")
@@ -75,4 +92,5 @@ protected:
 	void HandleAttachedItemDestroyed(AActor* DestroyedActor);
 	
 	bool DetachInChildren(AActor* Item);
+	void AttachTreeHelper(TArray<FAttachedItem>& Tree, int ParentIndex);
 };
