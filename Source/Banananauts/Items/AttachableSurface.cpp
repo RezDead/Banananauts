@@ -96,6 +96,26 @@ bool UAttachableSurface::AttachItem(AActor* Item)
 	return true;
 }
 
+bool UAttachableSurface::DetachItemFromTree(AActor* Item)
+{
+	if (!IsValid(Item)) return false;
+	
+	return DetachInChildren(Item);
+}
+
+bool UAttachableSurface::DetachInChildren(AActor* Item)
+{
+	if (AttachedItems.Contains(Item)) return DetachItem(Item);
+	if (AttachedAttachables.IsEmpty()) return false;
+	
+	for (const auto& Pair : AttachedAttachables)
+	{
+		if (Pair.Value->DetachInChildren(Item)) return true;
+	}
+	
+	return false;
+}
+
 void UAttachableSurface::HandleAttachAttachable(AActor* AttachedItem, UAttachableSurface* SurfaceComponent)
 {
 	if (!IsValid(AttachedItem) || !SurfaceComponent) return;

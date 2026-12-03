@@ -27,6 +27,8 @@ public:
 	bool AttachItem(AActor* Item);
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
 	bool DetachItem(AActor* Item);
+	UFUNCTION(BlueprintCallable, Category = "Attach Item")
+	bool DetachItemFromTree(AActor* Item);
 	
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
 	void DetachAllChildren();
@@ -71,4 +73,6 @@ protected:
 	
 	UFUNCTION()
 	void HandleAttachedItemDestroyed(AActor* DestroyedActor);
+	
+	bool DetachInChildren(AActor* Item);
 };
