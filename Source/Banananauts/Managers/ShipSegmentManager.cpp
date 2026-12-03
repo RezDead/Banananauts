@@ -67,6 +67,7 @@ void AShipSegmentManager::HandleLoadGame(const TArray<FItemSaveInfo>& ItemSaveIn
 		// Handle Root Items
 		if (Item.Depth <= 1)
 		{
+			SpawnedItem->DisableComponentsSimulatePhysics();
 			AttachableComponent->AttachItem(SpawnedItem);
 			continue;
 		}

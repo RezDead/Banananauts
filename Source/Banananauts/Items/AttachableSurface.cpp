@@ -80,7 +80,8 @@ bool UAttachableSurface::AttachItem(AActor* Item)
 	Item->SetActorEnableCollision(true);
 	
 	const FAttachmentTransformRules AttachRules(EAttachmentRule::KeepWorld,true);
-	Item->AttachToActor(GetOwner(), AttachRules);
+	if (!Item->AttachToActor(GetOwner(), AttachRules))
+		UE_LOG(LogTemp, Warning, TEXT("AttachItem failed to attach %s to %s"), *Item->GetName(), *GetOwner()->GetName());
 	
 	AttachedItems.Add(Item);
 	Item->OnDestroyed.AddDynamic(this, &UAttachableSurface::HandleAttachedItemDestroyed);
