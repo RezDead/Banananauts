@@ -11,7 +11,7 @@
 #include "SnapPoint.generated.h"
 
 UCLASS(Abstract)
-class BANANANAUTS_API ASnapPoint : public AActor, public IGameplayTagAssetInterface, ISaveable
+class BANANANAUTS_API ASnapPoint : public AActor, public IGameplayTagAssetInterface, public ISaveable
 {
 	GENERATED_BODY()
 
@@ -31,6 +31,11 @@ public:
 	UPROPERTY()
 	TObjectPtr<UAttachableSurface> AttachableComponent;
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,  Category = "Default")
+	int UniqueID;
+	
 	protected:
+	
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 };

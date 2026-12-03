@@ -8,7 +8,7 @@
 #include "SaveData.generated.h"
 
 USTRUCT(Blueprintable)
-struct FSectionSaveWrapper
+struct FAttachSaveWrapper
 {
 	GENERATED_BODY()
 	
@@ -30,7 +30,10 @@ class BANANANAUTS_API USaveData : public USaveGame
 public:
 	//These MUST be a UPROPERTY to save them
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
-	TMap<EShipSection, FSectionSaveWrapper> ShipItems;
+	TMap<EShipSection, FAttachSaveWrapper> ShipItems;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
+	TMap<int, FAttachSaveWrapper> SnapPointItems;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
 	float CurrentFuel;

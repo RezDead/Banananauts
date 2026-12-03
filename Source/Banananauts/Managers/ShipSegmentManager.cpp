@@ -44,7 +44,7 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, c
 	if (LoadEvent != ESaveType::Flight) return;
 	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return;
 
-	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
+	const TArray<FItemSaveInfo>& ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
 	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -147,7 +147,7 @@ void AShipSegmentManager::OnFlightSaveEvent(USaveData* SaveGameObject) const
 		ItemSaveInfo.Add(Info);
 	}
 
-	FSectionSaveWrapper Wrapper;
+	FAttachSaveWrapper Wrapper;
 	Wrapper.SectionItems = ItemSaveInfo;
 
 	SaveGameObject->ShipItems.Add(SegmentType, Wrapper);

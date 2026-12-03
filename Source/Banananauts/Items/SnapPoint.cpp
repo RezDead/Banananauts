@@ -14,6 +14,14 @@ void ASnapPoint::BeginPlay()
 	Super::BeginPlay();
 	
 	AttachableComponent = Cast<UAttachableSurface>(GetComponentByClass(UAttachableSurface::StaticClass()));
+	Execute_RegisterToSaveSubsystem(this);
+}
+
+void ASnapPoint::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+	
+	Execute_UnregisterFromSaveSubsystem(this);
 }
 
 void ASnapPoint::OnSaveGame_Implementation(USaveData* SaveGameObject, ESaveType SaveEvent)
@@ -42,10 +50,10 @@ void ASnapPoint::OnSaveGame_Implementation(USaveData* SaveGameObject, ESaveType 
 		ItemSaveInfo.Add(Info);
 	}
 
-	FSectionSaveWrapper Wrapper;
+	FAttachSaveWrapper Wrapper;
 	Wrapper.SectionItems = ItemSaveInfo;
 
-	//TODO - Add Snap Point Save
+	SaveGameObject->SnapPointItems.Add(UniqueID, Wrapper);
 }
 
 void ASnapPoint::OnLoadGame_Implementation(USaveData* SaveGameObject, ESaveType LoadEvent)
@@ -53,9 +61,9 @@ void ASnapPoint::OnLoadGame_Implementation(USaveData* SaveGameObject, ESaveType 
 	ISaveable::OnLoadGame_Implementation(SaveGameObject, LoadEvent);
 	
 	if (LoadEvent != ESaveType::Flight) return;
-	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return; //TODO
+	if (!SaveGameObject->SnapPointItems.Contains(UniqueID)) return;
 
-	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems; //TODO
+	const TArray<FItemSaveInfo>& ItemSaveInfo = SaveGameObject->SnapPointItems[UniqueID].SectionItems;
 	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -93,7 +101,7 @@ void ASnapPoint::OnLoadGame_Implementation(USaveData* SaveGameObject, ESaveType 
 		// If not attachable (error) spawn anyway
 		if (!ItemSaveInfo[Item.ParentIndex - 1].IsAttachable) continue;
 		
-		// -1 for segment offset
+		// -1 for parent offset
 		const AActor* ParentActor = SpawnedItems[Item.ParentIndex - 1];
 		UAttachableSurface* ParentSurface = Cast<UAttachableSurface>(ParentActor->GetComponentByClass(UAttachableSurface::StaticClass()));
 		if (!ParentSurface) continue;
