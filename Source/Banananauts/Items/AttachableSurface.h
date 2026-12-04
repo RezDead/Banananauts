@@ -34,7 +34,6 @@ public:
 	
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	bool DetectCycle(UAttachableSurface* ItemSurface);
 
 	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
 	TObjectPtr<AActor> AttachedSegment;
@@ -80,6 +79,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
 	TMap<TObjectPtr<AActor>, TObjectPtr<UAttachableSurface>> AttachedAttachables;
 	
+	bool DetectCycle(UAttachableSurface* ItemSurface) const;
 	AActor* GetConnectedSegment() const;
 	void GetAttachedActorsHelper(TArray<AActor*>& AttachedActors);
 	

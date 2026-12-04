@@ -39,7 +39,7 @@ void UAttachableSurface::EndPlay(const EEndPlayReason::Type EndPlayReason)
  * @param ItemSurface Reference to the surface trying to attach
  * @return true if there will be a cycle, false if not
  */
-bool UAttachableSurface::DetectCycle(UAttachableSurface* ItemSurface)
+bool UAttachableSurface::DetectCycle(UAttachableSurface* ItemSurface) const
 {
 	if (!ItemSurface) return false;
 	
@@ -50,6 +50,11 @@ bool UAttachableSurface::DetectCycle(UAttachableSurface* ItemSurface)
 	return ItemSurface == RootSurface;
 }
 
+/**
+ * Attaches an attachable surface
+ * @param SurfaceActor Actor with attachable surface
+ * @return True if success, false if not
+ */
 bool UAttachableSurface::AttachSurface(AActor* SurfaceActor)
 {
 	if (!IsValid(SurfaceActor) || SurfaceActor == GetOwner()) return false;
@@ -61,6 +66,11 @@ bool UAttachableSurface::AttachSurface(AActor* SurfaceActor)
 	return true;
 }
 
+/**
+ * Attaches an item to this surface
+ * @param Item Item to attach
+ * @return True if success, false if not
+ */
 bool UAttachableSurface::AttachItem(AActor* Item)
 {
 	if (!IsValid(Item) || !Cast<AItemBase>(Item) || Item == GetOwner()) return false;
@@ -96,6 +106,11 @@ bool UAttachableSurface::AttachItem(AActor* Item)
 	return true;
 }
 
+/**
+ * Searches the entire tree for an item and detaches it
+ * @param Item Item to detach
+ * @return True if success, false if not
+ */
 bool UAttachableSurface::DetachItemFromTree(AActor* Item)
 {
 	if (!IsValid(Item)) return false;
@@ -103,6 +118,12 @@ bool UAttachableSurface::DetachItemFromTree(AActor* Item)
 	return DetachInChildren(Item);
 }
 
+/**
+ * Recursive helper for detaching in children.
+ * Checks the current node before children.
+ * @param Item Item to detach
+ * @return True if success, false if not
+ */
 bool UAttachableSurface::DetachInChildren(AActor* Item)
 {
 	if (AttachedItems.Contains(Item)) return DetachItem(Item);
@@ -116,6 +137,11 @@ bool UAttachableSurface::DetachInChildren(AActor* Item)
 	return false;
 }
 
+/**
+ * Handles what happens when attaching an attachable
+ * @param AttachedItem Actor attached
+ * @param SurfaceComponent Surface component
+ */
 void UAttachableSurface::HandleAttachAttachable(AActor* AttachedItem, UAttachableSurface* SurfaceComponent)
 {
 	if (!IsValid(AttachedItem) || !SurfaceComponent) return;
@@ -124,10 +150,18 @@ void UAttachableSurface::HandleAttachAttachable(AActor* AttachedItem, UAttachabl
 	SurfaceComponent->UpdateRootSurface(RootSurface);
 }
 
+/**
+ * Handled in children and triggers what exposes room for blueprint functionality
+ */
 void UAttachableSurface::OnAttachItem_Implementation(AActor* Item)
 {
 }
 
+/**
+ * Detaches an attachable surface
+ * @param Surface Actor with attachable surface
+ * @return True if success, false if not
+ */
 bool UAttachableSurface::DetachSurface(AActor* Surface)
 {
 	if (!IsValid(Surface) || !AttachedAttachables.Contains(Surface)) return false;
@@ -139,6 +173,11 @@ bool UAttachableSurface::DetachSurface(AActor* Surface)
 	return true;
 }
 
+/**
+ * Detaches an item to this surface
+ * @param Item Item to attach
+ * @return True if success, false if not
+ */
 bool UAttachableSurface::DetachItem(AActor* Item)
 {
 	if (!IsValid(Item) || !AttachedItems.Contains(Item)) return false;
@@ -166,6 +205,10 @@ bool UAttachableSurface::DetachItem(AActor* Item)
 	return true;
 }
 
+/**
+ * Handles what happens when detaching an attachable
+ * @param DetachedActor Actor detached
+ */
 void UAttachableSurface::HandleDetachAttachable(AActor* DetachedActor)
 {
 	TObjectPtr<UAttachableSurface> SurfaceComponent;
@@ -176,6 +219,9 @@ void UAttachableSurface::HandleDetachAttachable(AActor* DetachedActor)
 	SurfaceComponent->UpdateRootSurface(SurfaceComponent);
 }
 
+/**
+ * Detaches all attached children of THIS surface component
+ */
 void UAttachableSurface::DetachAllChildren()
 {
 	const TArray<TObjectPtr<AActor>> ItemsToDetach = AttachedItems;
@@ -193,16 +239,28 @@ void UAttachableSurface::DetachAllChildren()
 	}
 }
 
+/**
+ * Handles what happens when an attached item is destroyed
+ * @param DestroyedActor Destroyed Actor
+ */
 void UAttachableSurface::HandleAttachedItemDestroyed(AActor* DestroyedActor)
 {
 	if (!DestroyedActor) return;
 	DetachItem(DestroyedActor);
 }
 
+/**
+ * Handled in children and triggers what exposes room for blueprint functionality
+ */
 void UAttachableSurface::OnDetachItem_Implementation(AActor* Item)
 {
 }
 
+/**
+ * Applies the stats of an item to the attached segment
+ * @param Item Item Ref
+ * @param Segment Segment Ref
+ */
 void UAttachableSurface::ApplyStatsForItem(AActor* Item, AActor* Segment)
 {
 	if (!IsValid(Item) || !IsValid(Segment)) return;
@@ -212,6 +270,11 @@ void UAttachableSurface::ApplyStatsForItem(AActor* Item, AActor* Segment)
 	UE_LOG(LogTemp, Log, TEXT("Applying stats for item %s"), *Item->GetName());
 }
 
+/**
+ * Removes the stats of an item from the attached segment
+ * @param Item Item Ref
+ * @param Segment Segment Ref
+ */
 void UAttachableSurface::RemoveStatsForItem(AActor* Item, AActor* Segment)
 {
 	if (!IsValid(Item)) return;
@@ -221,13 +284,21 @@ void UAttachableSurface::RemoveStatsForItem(AActor* Item, AActor* Segment)
 	UE_LOG(LogTemp, Log, TEXT("Removing stats for item %s"), *Item->GetName());
 }
 
+/**
+ * Gets all attached items including from children
+ * @return Array of attached items
+ */
 TArray<AActor*> UAttachableSurface::GetAttachedItems()
 {
 	TArray<AActor*> AttachedActors;
 	GetAttachedActorsHelper(AttachedActors);
 	return AttachedActors;
 }
-
+UE_DISABLE_OPTIMIZATION
+/**
+ * Returns information regarding the tree
+ * @return Array of item information ordered by depth
+ */
 TArray<FAttachedItem> UAttachableSurface::GetAttachTree()
 {
 	TArray<FAttachedItem> Tree;
@@ -238,21 +309,24 @@ TArray<FAttachedItem> UAttachableSurface::GetAttachTree()
 	Root.Depth = 0;
 	Tree.Add(Root);
 	
-	for (int i = 0; i < AttachedItems.Num(); i++)
-	{
-		AttachTreeHelper(Tree, 0, 1);
-	}
+	AttachTreeHelper(Tree, 0, 1);
 	
 	Tree.Sort([](const FAttachedItem& A, const FAttachedItem& B) {return A.Depth < B.Depth;});
 	
-	/*for (const auto& Item : Tree)
+	for (const auto& Item : Tree)
 	{
 		UE_LOG(LogTemp, Log, TEXT("Attached Item: %s, Parent Index: %d, Attachable: %d, Depth: %d"), *Item.Item->GetName(), Item.ParentIndex, Item.IsAttachable, Item.Depth);
-	}*/
+	}
 	
 	return Tree;
 }
-
+UE_ENABLE_OPTIMIZATION
+/**
+ * Recursive helper for getting the attach tree
+ * @param Tree Current Tree Array
+ * @param ParentIndex Index of parent attach
+ * @param Depth Current depth
+ */
 void UAttachableSurface::AttachTreeHelper(TArray<FAttachedItem>& Tree, const int ParentIndex, const int Depth)
 {
 	//Int is the index of the attachable
@@ -282,6 +356,10 @@ void UAttachableSurface::AttachTreeHelper(TArray<FAttachedItem>& Tree, const int
 	}
 }
 
+/**
+ * Helped to get all attached actors. Bottom up.
+ * @param AttachedActors Gets all attached actors of this and children
+ */
 void UAttachableSurface::GetAttachedActorsHelper(TArray<AActor*>& AttachedActors)
 {
 	for (const auto& Pair : AttachedAttachables)
@@ -292,11 +370,19 @@ void UAttachableSurface::GetAttachedActorsHelper(TArray<AActor*>& AttachedActors
 	AttachedActors.Append(AttachedItems);
 }
 
+/**
+ * Gets the currently connected segment
+ * @return Segment if valid, nullptr if not
+ */
 AActor* UAttachableSurface::GetConnectedSegment() const
 {
 	return IsValid(RootSurface) ? RootSurface->AttachedSegment.Get() : nullptr;
 }
 
+/**
+ * Updates the root surface in children upon update
+ * @param NewRoot New root surface
+ */
 void UAttachableSurface::UpdateRootSurface(UAttachableSurface* NewRoot)
 {
 	RootSurface = NewRoot;
