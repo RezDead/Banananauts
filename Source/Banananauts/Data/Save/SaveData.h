@@ -1,8 +1,4 @@
-﻿/**
- * @file SaveData.h
- * @author Julian Kroeger-Miller
- * @brief Declares the save game object used to persist player save data, including stored weapon inventory.
- */
+﻿// Banananauts© 2026 by Monkey Business. Bananauts is a student project and is provided entirely not-for-profit. Bananauts uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
 
 #pragma once
 
@@ -12,7 +8,7 @@
 #include "SaveData.generated.h"
 
 USTRUCT(Blueprintable)
-struct FSectionSaveWrapper
+struct FAttachSaveWrapper
 {
 	GENERATED_BODY()
 	
@@ -34,7 +30,10 @@ class BANANANAUTS_API USaveData : public USaveGame
 public:
 	//These MUST be a UPROPERTY to save them
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
-	TMap<EShipSection, FSectionSaveWrapper> ShipItems;
+	TMap<EShipSection, FAttachSaveWrapper> ShipItems;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
+	TMap<int, FAttachSaveWrapper> SnapPointItems;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, SaveGame)
 	float CurrentFuel;
