@@ -66,6 +66,16 @@ bool UAttachableSurface::AttachSurface(AActor* SurfaceActor)
 	return true;
 }
 
+
+bool UAttachableSurface::CanAttachItem_Implementation(AActor* Item)
+{
+	if (!IsValid(Item) || !Cast<AItemBase>(Item) || Item == GetOwner()) return false;
+	if (MaxAttachableItems != -1 && AttachedItems.Num() >= MaxAttachableItems) return false;
+	// Detect Cycle
+	if (UAttachableSurface* SurfaceComponent = Item->FindComponentByClass<UAttachableSurface>(); DetectCycle(SurfaceComponent)) return false;
+	return true;
+}
+
 /**
  * Attaches an item to this surface
  * @param Item Item to attach
@@ -73,19 +83,7 @@ bool UAttachableSurface::AttachSurface(AActor* SurfaceActor)
  */
 bool UAttachableSurface::AttachItem(AActor* Item)
 {
-	if (!IsValid(Item) || !Cast<AItemBase>(Item) || Item == GetOwner()) return false;
-
-	if (MaxAttachableItems != -1 && AttachedItems.Num() >= MaxAttachableItems)
-	{
-		return false;
-	}
-
-	UAttachableSurface* SurfaceComponent = Item->FindComponentByClass<UAttachableSurface>();
-	
-	if (DetectCycle(SurfaceComponent)) return false;
-	
-	UPrimitiveComponent* ParentComp = Cast<UPrimitiveComponent>(Item->GetRootComponent());
-	if (!ParentComp) return false;
+	if (!CanAttachItem(Item)) return false;
 	
 	Item->SetActorEnableCollision(true);
 	
@@ -102,6 +100,8 @@ bool UAttachableSurface::AttachItem(AActor* Item)
 	}
 
 	OnAttachItem(Item);
+	
+	UAttachableSurface* SurfaceComponent = Item->FindComponentByClass<UAttachableSurface>();
 	HandleAttachAttachable(Item, SurfaceComponent);
 	return true;
 }
