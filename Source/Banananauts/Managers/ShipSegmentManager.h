@@ -10,6 +10,7 @@
 #include "Banananauts/GAS/Attributes/ShipSegmentAttributes.h"
 #include "Banananauts/Interfaces/AttachableSegment.h"
 #include "Banananauts/Interfaces/Saveable.h"
+#include "Banananauts/Items/AttachableSurface.h"
 #include "UObject/Object.h"
 #include "ShipSegmentManager.generated.h"
 
@@ -70,6 +71,9 @@ protected:
 	
 	void OnFlightSaveEvent(USaveData* SaveGameObject) const;
 	void OnFailSaveEvent(USaveData* SaveGameObject) const;
+	
+	UPROPERTY()
+	TObjectPtr<UAttachableSurface> AttachableComponent;
 
 private:
 	void InitAttributes() const;

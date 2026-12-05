@@ -103,35 +103,41 @@ void UShipStatsUtility::TriggerEvent(const EShipSection Section, const TMap<EShi
 	
 	StabilityEventHelper(Section, Segments, Amount);
 	
-	TArray<AActor*> AttachedItems;
+	TArray<TPair<AActor*,EShipSection>> AttachedItems;
 	
 	switch (Section)
 	{
 	case EShipSection::Whole:
 		if (Segments.Find(EShipSection::Nose))
-			AttachedItems.Append(Segments[EShipSection::Nose]->GetAttachedItems());
+			for (const auto& Item : Segments[EShipSection::Nose]->GetAttachedItems())
+				AttachedItems.Add({Item, EShipSection::Nose});
 		if (Segments.Find(EShipSection::Body))
-			AttachedItems.Append(Segments[EShipSection::Body]->GetAttachedItems());
+			for (const auto& Item : Segments[EShipSection::Body]->GetAttachedItems())
+				AttachedItems.Add({Item, EShipSection::Body});
 		if (Segments.Find(EShipSection::Tail))
-			AttachedItems.Append(Segments[EShipSection::Tail]->GetAttachedItems());
+			for (const auto& Item : Segments[EShipSection::Tail]->GetAttachedItems())
+				AttachedItems.Add({Item, EShipSection::Tail});
 		break;
 	case EShipSection::Nose:
 		if (Segments.Find(EShipSection::Nose))
-			AttachedItems.Append(Segments[EShipSection::Nose]->GetAttachedItems());
+			for (const auto& Item : Segments[EShipSection::Nose]->GetAttachedItems())
+				AttachedItems.Add({Item, EShipSection::Nose});
 		break;
 	case EShipSection::Body:
 		if (Segments.Find(EShipSection::Body))
-			AttachedItems.Append(Segments[EShipSection::Body]->GetAttachedItems());
+			for (const auto& Item : Segments[EShipSection::Body]->GetAttachedItems())
+				AttachedItems.Add({Item, EShipSection::Body});
 		break;
 	case EShipSection::Tail:
 		if (Segments.Find(EShipSection::Tail))
-			AttachedItems.Append(Segments[EShipSection::Tail]->GetAttachedItems());
+			for (const auto& Item : Segments[EShipSection::Tail]->GetAttachedItems())
+				AttachedItems.Add({Item, EShipSection::Tail});
 		break;
 	}
 	
-	AttachedItems.RemoveAll([](const AActor* Item)
+	AttachedItems.RemoveAll([](const TPair<AActor*,EShipSection>& Item)
 	{
-		return !IsValid(Item);
+		return !IsValid(Item.Key);
 	});
 	
 	if (AttachedItems.Num() <= 0) {return;}
@@ -144,7 +150,7 @@ void UShipStatsUtility::TriggerEvent(const EShipSection Section, const TMap<EShi
 	for (int i = 0; i < Amount; i++)
 	{
 		if (TotalWeight <= 0 || AttachedItems.Num() <= 0) {break;}
-		PopOffItem(AttachedItems, TotalWeight, Weight);
+		PopOffItem(AttachedItems, TotalWeight, Weight, Segments);
 	}
 }
 
@@ -224,11 +230,11 @@ bool UShipStatsUtility::AddBananaHelper(int& Amount, AShipSegmentManager* Segmen
  * @param Weight An empty array to store the calculated weights in.
  * @param TotalWeight A reference to the total weight of all items.
  */
-void UShipStatsUtility::CalculateWeightFromAttachedItems(const TArray<AActor*>& AttachedItems, TArray<float>& Weight, float& TotalWeight)
+void UShipStatsUtility::CalculateWeightFromAttachedItems(const TArray<TPair<AActor*,EShipSection>>& AttachedItems, TArray<float>& Weight, float& TotalWeight)
 {
 	for (int i = 0; i < AttachedItems.Num(); i++)
 	{
-		if (const IAbilitySystemInterface* ASCInterface = Cast<IAbilitySystemInterface>(AttachedItems[i]))
+		if (const IAbilitySystemInterface* ASCInterface = Cast<IAbilitySystemInterface>(AttachedItems[i].Key))
 		{
 			const UAbilitySystemComponent* ItemASC = ASCInterface->GetAbilitySystemComponent();
 			
@@ -240,7 +246,7 @@ void UShipStatsUtility::CalculateWeightFromAttachedItems(const TArray<AActor*>& 
 			continue;
 		}
 		
-		UE_LOG(LogTemp, Warning, TEXT("ShipStatsUtility::PopOffItem - Failed to get ASC from actor %s"), *AttachedItems[i]->GetName());
+		UE_LOG(LogTemp, Warning, TEXT("ShipStatsUtility::PopOffItem - Failed to get ASC from actor %s"), *AttachedItems[i].Key->GetName());
 		Weight.Add(0.0f);
 	}
 }
@@ -321,7 +327,8 @@ void UShipStatsUtility::StabilityEventHelper(const EShipSection& Section,
  * @param TotalWeight Current total weighting of items, updated upon pop off.
  * @param Weight Array of item weights in the same order as attached items, updated upon pop off.
  */
-void UShipStatsUtility::PopOffItem(TArray<AActor*>& AttachedItems, float& TotalWeight, TArray<float>& Weight)
+void UShipStatsUtility::PopOffItem(TArray<TPair<AActor*, EShipSection>>& AttachedItems, float& TotalWeight,
+                                   TArray<float>& Weight, const TMap<EShipSection, AShipSegmentManager*>& Segments)
 {
 	if (AttachedItems.Num() == 0 || Weight.Num() != AttachedItems.Num() || TotalWeight <= 0.0f)
 	{
@@ -338,13 +345,13 @@ void UShipStatsUtility::PopOffItem(TArray<AActor*>& AttachedItems, float& TotalW
 		
 		if (CurrentWeight >= TargetWeight)
 		{
-			if (!AdheredPopCheck(AttachedItems[i])) break;
+			if (!AdheredPopCheck(AttachedItems[i].Key)) break;
 			
-			if (AActor* Segment = AttachedItems[i]->GetAttachParentActor())
+			if (AActor* Segment = Segments[AttachedItems[i].Value])
 			{
 				if (Segment->Implements<UAttachableSegment>())
 				{
-					IAttachableSegment::Execute_RemoveItem(Segment, AttachedItems[i]);
+					IAttachableSegment::Execute_DetachItem(Segment, AttachedItems[i].Key);
 				}
 			}
 			else
