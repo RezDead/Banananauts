@@ -96,4 +96,6 @@ protected:
 	
 	bool DetachInChildren(AActor* Item);
 	void AttachTreeHelper(TArray<FAttachedItem>& Tree, int ParentIndex, int Depth);
+	static void SortAttachTreeByDepth(TArray<FAttachedItem>& Tree);
+
 };

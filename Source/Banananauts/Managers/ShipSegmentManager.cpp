@@ -57,6 +57,7 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, c
 		if (!ItemClass)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Failed to load item class for spawning."));
+			SpawnedItems.Add(nullptr);
 			continue;
 		}
 		
@@ -66,6 +67,7 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, c
 		if (!SpawnedItem)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Failed to spawn item type: %s, on flight begin"), *ItemClass->GetName());
+			SpawnedItems.Add(nullptr);
 			continue;
 		}
 		
@@ -79,14 +81,24 @@ void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, c
 			continue;
 		}
 		
-		// If not attachable (error) spawn anyway
-		if (!ItemSaveInfo[Item.ParentIndex - 1].IsAttachable) continue;
-		
 		// -1 for segment offset
-		const AActor* ParentActor = SpawnedItems[Item.ParentIndex - 1];
+		const int32 ParentArrayIndex = Item.ParentIndex - 1;
+		if (!ItemSaveInfo.IsValidIndex(ParentArrayIndex) || !ItemSaveInfo[ParentArrayIndex].IsAttachable)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Invalid or non-attachable parent index %d for %s"), ParentArrayIndex, *SpawnedItem->GetName());
+			continue;
+		}
+
+		const AActor* ParentActor = SpawnedItems[ParentArrayIndex];
+		if (!ParentActor)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Parent actor failed to spawn for %s"), *SpawnedItem->GetName());
+			continue;
+		}
+
 		UAttachableSurface* ParentSurface = Cast<UAttachableSurface>(ParentActor->GetComponentByClass(UAttachableSurface::StaticClass()));
 		if (!ParentSurface) continue;
-		
+	
 		ParentSurface->AttachItem(SpawnedItem);
 	}
 }

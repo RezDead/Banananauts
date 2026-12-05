@@ -294,7 +294,7 @@ TArray<AActor*> UAttachableSurface::GetAttachedItems()
 	GetAttachedActorsHelper(AttachedActors);
 	return AttachedActors;
 }
-UE_DISABLE_OPTIMIZATION
+
 /**
  * Returns information regarding the tree
  * @return Array of item information ordered by depth
@@ -311,16 +311,16 @@ TArray<FAttachedItem> UAttachableSurface::GetAttachTree()
 	
 	AttachTreeHelper(Tree, 0, 1);
 	
-	Tree.Sort([](const FAttachedItem& A, const FAttachedItem& B) {return A.Depth < B.Depth;});
+	SortAttachTreeByDepth(Tree);	
 	
-	for (const auto& Item : Tree)
+	/*for (const auto& Item : Tree)
 	{
 		UE_LOG(LogTemp, Log, TEXT("Attached Item: %s, Parent Index: %d, Attachable: %d, Depth: %d"), *Item.Item->GetName(), Item.ParentIndex, Item.IsAttachable, Item.Depth);
-	}
+	}*/
 	
 	return Tree;
 }
-UE_ENABLE_OPTIMIZATION
+
 /**
  * Recursive helper for getting the attach tree
  * @param Tree Current Tree Array
@@ -353,6 +353,61 @@ void UAttachableSurface::AttachTreeHelper(TArray<FAttachedItem>& Tree, const int
 	for (auto& Pair : AttachedAttachablePairs)
 	{
 		AttachedAttachables[Pair.Key]->AttachTreeHelper(Tree, Pair.Value, Depth + 1);
+	}
+}
+
+/**
+ * Sorts an attachment tree in ascending depth order while preserving original order for items at the same depth.
+ * Updates parent and child index references so they continue to point to the correct items after reordering.
+ * @param Tree Attachment tree to sort and reindex in place.
+ */
+void UAttachableSurface::SortAttachTreeByDepth(TArray<FAttachedItem>& Tree)
+{
+	struct FIndexedAttachedItem
+	{
+		FAttachedItem Item;
+		int OldIndex = INDEX_NONE;
+	};
+
+	TArray<FIndexedAttachedItem> IndexedTree;
+	IndexedTree.Reserve(Tree.Num());
+
+	for (int Index = 0; Index < Tree.Num(); ++Index)
+	{
+		IndexedTree.Add({ .Item = Tree[Index], .OldIndex = Index });
+	}
+
+	IndexedTree.Sort([](const FIndexedAttachedItem& A, const FIndexedAttachedItem& B)
+	{
+		return A.Item.Depth < B.Item.Depth;
+	});
+
+	TArray<int> OldIndexToNewIndex;
+	OldIndexToNewIndex.SetNum(Tree.Num());
+
+	for (int NewIndex = 0; NewIndex < IndexedTree.Num(); ++NewIndex)
+	{
+		OldIndexToNewIndex[IndexedTree[NewIndex].OldIndex] = NewIndex;
+	}
+
+	Tree.Reset(IndexedTree.Num());
+
+	for (const auto& [Item, OldIndex] : IndexedTree)
+	{
+		Tree.Add(Item);
+	}
+
+	for (FAttachedItem& Item : Tree)
+	{
+		if (Item.ParentIndex != INDEX_NONE)
+		{
+			Item.ParentIndex = OldIndexToNewIndex[Item.ParentIndex];
+		}
+
+		for (int& ChildIndex : Item.ChildrenIndices)
+		{
+			ChildIndex = OldIndexToNewIndex[ChildIndex];
+		}
 	}
 }
 
