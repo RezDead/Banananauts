@@ -40,6 +40,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Attach Item")
 	TObjectPtr<UAttachableSurface> RootSurface;
 	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, BlueprintPure, Category = "Attach Item")
+	bool CanAttachItem(AActor* Item);
+	
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
 	bool AttachItem(AActor* Item);
 	UFUNCTION(BlueprintCallable, Category = "Attach Item")
