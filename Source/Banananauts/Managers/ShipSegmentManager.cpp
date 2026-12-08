@@ -37,44 +37,77 @@ void AShipSegmentManager::OnSaveGame_Implementation(USaveData* SaveGameObject, c
 
 }
 
-void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, ESaveType LoadEvent)
+void AShipSegmentManager::OnLoadGame_Implementation(USaveData* SaveGameObject, const ESaveType LoadEvent)
 {
 	ISaveable::OnLoadGame_Implementation(SaveGameObject, LoadEvent);
 		
 	if (LoadEvent != ESaveType::Flight) return;
 	if (!SaveGameObject->ShipItems.Contains(SegmentType)) return;
 
-	TArray<FItemSaveInfo> ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
+	const TArray<FItemSaveInfo>& ItemSaveInfo = SaveGameObject->ShipItems[SegmentType].SectionItems;
 	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	
+	TArray<AActor*> SpawnedItems;
 
-	for (auto Item : ItemSaveInfo)
+	for (const auto& Item : ItemSaveInfo)
 	{
 		UClass* ItemClass = Item.ItemType.LoadSynchronous();
 		if (!ItemClass)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Failed to load item class for spawning."));
+			SpawnedItems.Add(nullptr);
 			continue;
 		}
 		
 		const FTransform SpawnTransform = Item.RelativeTransform * GetActorTransform();
-
 		AActor* SpawnedItem = GetWorld()->SpawnActor(ItemClass, &SpawnTransform, SpawnParams);
-		if (SpawnedItem)
-		{
-			Execute_AttachItem(this, SpawnedItem);
-		}
-		else
+		
+		if (!SpawnedItem)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Failed to spawn item type: %s, on flight begin"), *ItemClass->GetName());
+			SpawnedItems.Add(nullptr);
+			continue;
 		}
+		
+		SpawnedItems.Add(SpawnedItem);
+		
+		// Handle Root Items
+		if (Item.Depth <= 1)
+		{
+			SpawnedItem->DisableComponentsSimulatePhysics();
+			AttachableComponent->AttachItem(SpawnedItem);
+			continue;
+		}
+		
+		// -1 for segment offset
+		const int32 ParentArrayIndex = Item.ParentIndex - 1;
+		if (!ItemSaveInfo.IsValidIndex(ParentArrayIndex) || !ItemSaveInfo[ParentArrayIndex].IsAttachable)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Invalid or non-attachable parent index %d for %s"), ParentArrayIndex, *SpawnedItem->GetName());
+			continue;
+		}
+
+		const AActor* ParentActor = SpawnedItems[ParentArrayIndex];
+		if (!ParentActor)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Parent actor failed to spawn for %s"), *SpawnedItem->GetName());
+			continue;
+		}
+
+		UAttachableSurface* ParentSurface = Cast<UAttachableSurface>(ParentActor->GetComponentByClass(UAttachableSurface::StaticClass()));
+		if (!ParentSurface) continue;
+	
+		ParentSurface->AttachItem(SpawnedItem);
 	}
 }
 
 void AShipSegmentManager::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	AttachableComponent = Cast<UAttachableSurface>(GetComponentByClass(UAttachableSurface::StaticClass()));
 		
 	ShipRef = GetParentActor();
 	
@@ -104,24 +137,29 @@ void AShipSegmentManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
  */
 void AShipSegmentManager::OnFlightSaveEvent(USaveData* SaveGameObject) const
 {
-	TArray<AActor*> AttachedItems = GetAttachedItems();
+	TArray<FAttachedItem> AttachedItems = AttachableComponent->GetAttachTree();
 	TArray<FItemSaveInfo> ItemSaveInfo;
 
-	for (const auto Item : AttachedItems)
+	//i = 1 to ignore saving segment as an item
+	for (int i = 1; i < AttachedItems.Num(); i++)
 	{
+		const auto& Data = AttachedItems[i];
 		FItemSaveInfo Info;
-		Info.ItemType = Item->GetClass();
-		Info.AttachedTo = SegmentType;
+		Info.ItemType = Data.Item->GetClass();
 
-		const FTransform ItemTransform = Item->GetActorTransform();
+		const FTransform ItemTransform = Data.Item->GetActorTransform();
 		const FTransform SelfTransform = GetActorTransform();
-
 		Info.RelativeTransform = ItemTransform.GetRelativeTransform(SelfTransform);
+		
+		Info.IsAttachable = Data.IsAttachable;
+		Info.ParentIndex = Data.ParentIndex;
+		Info.ChildrenIndices = Data.ChildrenIndices;
+		Info.Depth = Data.Depth;
 
 		ItemSaveInfo.Add(Info);
 	}
 
-	FSectionSaveWrapper Wrapper;
+	FAttachSaveWrapper Wrapper;
 	Wrapper.SectionItems = ItemSaveInfo;
 
 	SaveGameObject->ShipItems.Add(SegmentType, Wrapper);

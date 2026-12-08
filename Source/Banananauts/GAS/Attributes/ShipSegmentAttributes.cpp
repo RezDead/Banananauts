@@ -63,18 +63,19 @@ void UShipSegmentAttributes::PostAttributeChange(const FGameplayAttribute& Attri
 		const TArray<FGameplayTag> AllHeatTags = { ExplosiveTag, BurningTag, OverheatingTag, OptimalTag };
 		for (const FGameplayTag& Tag : AllHeatTags)
 		{
-			if (Tag == DesiredTag)
+			if (Tag != DesiredTag)
 			{
-				if (!ASC->HasMatchingGameplayTag(Tag))
+				if (ASC->HasMatchingGameplayTag(Tag))
 				{
-					ASC->AddLooseGameplayTag(Tag);
+					ASC->RemoveLooseGameplayTag(Tag);
 				}
 			}
-			else if (ASC->HasMatchingGameplayTag(Tag))
-			{
-				ASC->RemoveLooseGameplayTag(Tag);
-			}
 		}
+		if (!ASC->HasMatchingGameplayTag(DesiredTag))
+		{
+			ASC->AddLooseGameplayTag(DesiredTag);
+		}
+		
 	}
 }
 

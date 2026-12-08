@@ -46,7 +46,7 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	TSet<AActor*> ObjectsAroundShip;
 	
-	virtual void BeginLaunchSequence_Implementation() override;
+	virtual bool BeginLaunchSequence_Implementation() override;
 	virtual void BeginFlightSequence_Implementation() override;
 	virtual AActor* GetSection_Implementation(const EShipSection Section) override;
 	
