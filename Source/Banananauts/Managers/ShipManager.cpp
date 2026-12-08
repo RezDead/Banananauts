@@ -69,15 +69,15 @@ void AShipManager::PostInitializeComponents()
 /**
  * Begins launch sequence for the ship
  */
-void AShipManager::BeginLaunchSequence_Implementation()
+bool AShipManager::BeginLaunchSequence_Implementation()
 {
 	IShipCommunication::BeginLaunchSequence_Implementation();
 	
-	/*if (Attributes->GetMass() >= Attributes->GetMaxMass() || Attributes->GetFuel() <= 0)
+	if (Attributes->GetMass() >= Attributes->GetMaxMass() || Attributes->GetFuel() <= 0)
 	{
 		LaunchFailed();
-		return;
-	}*/
+		return false;
+	}
 
 	if (ULevelManagerSubsystem* Subsystem = GetGameInstance()->GetSubsystem<ULevelManagerSubsystem>())
 	{
@@ -88,6 +88,7 @@ void AShipManager::BeginLaunchSequence_Implementation()
 	
 	FTimerHandle LaunchDelayHandle;
 	GetWorld()->GetTimerManager().SetTimer(LaunchDelayHandle, this, &AShipManager::Launch, LaunchDelay, false);
+	return true;
 }
 
 void AShipManager::InitShipRouter()

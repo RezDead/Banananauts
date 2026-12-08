@@ -102,7 +102,10 @@ void AShipRouter::ShowEventRanges()
  */
 void AShipRouter::MoveObjectsWithShip(const FTransform& OldShipTransform) const
 {
-	const FGameplayTag TagToCheck = FGameplayTag::RequestGameplayTag(FName("Status.Attached"));
+	FGameplayTagContainer TagContainer;
+	TagContainer.AddTag(FGameplayTag::RequestGameplayTag(FName("Status.Attached")));
+	TagContainer.AddTag(FGameplayTag::RequestGameplayTag(FName("Status.Grabbed")));
+						
 	const FTransform NewTransform = ShipRef->GetActorTransform();
 	TArray<AActor*> StaticObjects = IShipCommunication::Execute_GetActorsInShip(ShipRef);
 	
@@ -113,7 +116,7 @@ void AShipRouter::MoveObjectsWithShip(const FTransform& OldShipTransform) const
 		
 		if (const IGameplayTagAssetInterface* TagInterface = Cast<IGameplayTagAssetInterface>(Object))
 		{
-			if (!TagInterface->HasMatchingGameplayTag(TagToCheck))
+			if (!TagInterface->HasAnyMatchingGameplayTags(TagContainer))
 			{
 				if (const ACharacter* Character = Cast<ACharacter>(Object))
 				{
